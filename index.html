@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Playlist — Student Music Hub</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Ultra-Clean Pastel Theme Variables */
+    :root {
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      
+      --bg-canvas: #F8F6FF;
+      --purple-primary: #7C3AED;
+      --purple-light: #F3E8FF;
+      --purple-border: #DDD6FE;
+      --purple-dark: #5B21B6;
+      
+      --text-main: #1E1B4B;
+      --text-muted: #6B7280;
+      
+      --card-bg: #FFFFFF;
+      --card-border: rgba(221, 214, 254, 0.6);
+      --card-shadow: 0 4px 20px rgba(124, 58, 237, 0.05);
+      --card-shadow-hover: 0 12px 30px rgba(124, 58, 237, 0.12);
+      
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 120px; /* Spacing for sticky player bar */
+      overflow-x: hidden;
+    }
+
+    /* Ambient Pastel Background Glows */
+    .bg-glow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.45;
+    }
+
+    .blob-1 { width: 450px; height: 450px; background: #E9D5FF; top: -100px; left: -100px; }
+    .blob-2 { width: 400px; height: 400px; background: #FFEDD5; top: 40%; right: -80px; }
+    .blob-3 { width: 380px; height: 380px; background: #E0F2FE; bottom: -80px; left: 30%; }
+
+    /* Minimalist Top Navigation Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--purple-border);
+      padding: 14px 28px;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      background: var(--purple-primary);
+      color: #fff;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .logo-text {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEE2E2;
+      border: 1px solid #FCA5A5;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #991B1B;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #EF4444;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    .ist-clock {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--purple-dark);
+      background: var(--purple-light);
+      padding: 5px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--purple-border);
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    /* Clean Hero Block */
+    .hero-block {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 48px auto;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      background: var(--purple-light);
+      color: var(--purple-primary);
+      border: 1px solid var(--purple-border);
+      padding: 5px 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    .section-head {
+      margin-bottom: 20px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .section-head p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Rotation Cards (Clean List) */
+    .rotations-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rotation-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+      transition: all 0.2s ease;
+    }
+
+    .rotation-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--purple-primary);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .rotation-card.active {
+      border: 2px solid var(--purple-primary);
+      background: var(--purple-light);
+    }
+
+    .rot-info h4 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .rot-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .rot-time {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--purple-primary);
+      background: #ffffff;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--purple-border);
+    }
+
+    /* Spotify Embed Box */
+    .spotify-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Community Groups Grid */
+    .groups-section {
+      margin-bottom: 48px;
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .group-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .group-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--purple-primary);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    .group-icon {
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+
+    .group-title {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .group-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .join-btn {
+      background: var(--purple-light);
+      color: var(--purple-primary);
+      border: 1px solid var(--purple-border);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .join-btn:hover {
+      background: var(--purple-primary);
+      color: #ffffff;
+    }
+
+    /* ========================================================= */
+    /* ALWAYS VISIBLE BOTTOM MUSIC CONTROL BAR (Clean & Sleek)   */
+    /* ========================================================= */
+    .music-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(30, 27, 75, 0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 12px 24px;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .music-bar-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    /* Left Track Info */
+    .track-info-side {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 280px;
+    }
+
+    .track-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .track-meta {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .meta-title {
+      font-family: var(--font-heading);
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-artist {
+      font-size: 0.75rem;
+      color: #9CA3AF;
+    }
+
+    /* Center Controls & Scrubber Timeline */
+    .center-controls-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-grow: 1;
+      max-width: 550px;
+    }
+
+    .buttons-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .bar-btn {
+      background: transparent;
+      border: none;
+      color: #E5E7EB;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .bar-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .bar-btn.play-main {
+      width: 44px;
+      height: 44px;
+      background: var(--purple-primary);
+      color: #ffffff;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+    }
+
+    .bar-btn.play-main:hover {
+      background: #8B5CF6;
+      transform: scale(1.06);
+    }
+
+    /* Timeline Scrubber Bar */
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      font-size: 0.75rem;
+      color: #9CA3AF;
+      font-weight: 600;
+    }
+
+    .scrubber-slider {
+      flex-grow: 1;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .scrubber-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--purple-primary);
+      cursor: pointer;
+      border: 2px solid #ffffff;
+    }
+
+    /* Right Volume Controls */
+    .right-vol-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 180px;
+      justify-content: flex-end;
+    }
+
+    .vol-icon { font-size: 0.9rem; color: #9CA3AF; }
+
+    .vol-slider-bar {
+      width: 80px;
+      accent-color: var(--purple-primary);
+      cursor: pointer;
+    }
+
+    @media (max-width: 800px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .track-info-side { width: 180px; }
+      .right-vol-side { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glows -->
+  <div class="bg-glow-container" aria-hidden="true">
+    <div class="glow-blob blob-1"></div>
+    <div class="glow-blob blob-2"></div>
+    <div class="glow-blob blob-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo-group">
+        <div class="logo-badge">🎧</div>
+        <span class="logo-text">COLLEGE PLAYLIST</span>
+      </div>
+
+      <div class="header-info">
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          <span>LIVE RADIO</span>
+        </div>
+        <div class="ist-clock" id="clock-display">--:--:-- IST</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    
+    <!-- Clean Hero Header -->
+    <div class="hero-block">
+      <span class="pill-tag">✨ Digital College Wall & Live Radio</span>
+      <h1 class="hero-title">Your Campus Music, Notes & Student Hangout</h1>
+      <p class="hero-sub">Select your mood playlist below or stream your embedded Spotify tracks instantly.</p>
+    </div>
+
+    <!-- Rotations & Spotify Embed Grid -->
+    <div class="grid-2">
+      
+      <!-- Left: Mood Rotations List -->
+      <div>
+        <div class="section-head">
+          <h2>📻 Select Mood Rotation</h2>
+          <p>Click any track below to play it in the music bar.</p>
+        </div>
+
+        <div class="rotations-list">
+          <div class="rotation-card active" data-index="0">
+            <div class="rot-info">
+              <h4>1. Topper</h4>
+              <p>Joh bhi rakha hain woh cupboard mein rakha hain padhai mein nahi.</p>
+            </div>
+            <span class="rot-time">22:00 IST</span>
+          </div>
+
+          <div class="rotation-card" data-index="1">
+            <div class="rot-info">
+              <h4>2. Canteen Mein Chai</h4>
+              <p>Retro 90s Bollywood tracks playing while waiting for lectures.</p>
+            </div>
+            <span class="rot-time">09:00 IST</span>
+          </div>
+
+          <div class="rotation-card" data-index="2">
+            <div class="rot-info">
+              <h4>3. Assignment Diya hain sir ne </h4>
+              <p>Deep ambient focus instrumentals for 11:59 PM deadlines.</p>
+            </div>
+            <span class="rot-time">17:00 IST</span>
+          </div>
+
+          <div class="rotation-card" data-index="3">
+            <div class="rot-info">
+              <h4>4. Ab comeback Honga</h4>
+              <p>High voltage motivation anthems for early morning revision.</p>
+            </div>
+            <span class="rot-time">05:00 IST</span>
+          </div>
+
+          <div class="rotation-card" data-index="4">
+            <div class="rot-info">
+              <h4>5. Man hi Man Shadi</h4>
+              <p>Loud corridor room speakers half, generator on, full volume.</p>
+            </div>
+            <span class="rot-time">Weekend</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Embedded Spotify Player -->
+      <div>
+        <div class="section-head">
+          <h2>🎵 Featured Spotify Embed</h2>
+          <p>Listen to your full Spotify playlist stream directly.</p>
+        </div>
+
+        <div class="spotify-box">
+          <iframe 
+            style="border-radius:16px" 
+            src="https://open.spotify.com/embed/playlist/73hDYdJv5J5gHBZR35NGBD?utm_source=generator&theme=0" 
+            width="100%" 
+            height="355" 
+            frameBorder="0" 
+            allowfullscreen="" 
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+            loading="lazy">
+          </iframe>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Student Community Groups -->
+    <div class="groups-section">
+      <div class="section-head">
+        <h2>Tumhari Playlist</h2>
+        <p>These are relevant playlist,I dont have the playlist and mine music taste is bad please help me with that.</p>
+      </div>
+
+      <div class="groups-grid">
+        <div class="group-card">
+          <div>
+            <div class="group-icon">✊</div>
+            <h3 class="group-title">"Thukra Ke Mera Pyar Intam Dekhegi UPSC"</h3>
+            <p class="group-desc">Rejection ka badla comeback se.</p>
+          </div>
+          <button class="join-btn">Comeback →</button>
+        </div>
+
+        <div class="group-card">
+          <div>
+            <div class="group-icon">📝</div>
+            <h3 class="group-title">"Assignment mein help karde yrr!"</h3>
+            <p class="group-desc">Emergency code debugging, lab reports & slide sharing.</p>
+          </div>
+          <button class="join-btn">Ask Notes →</button>
+        </div>
+
+        <div class="group-card">
+          <div>
+            <div class="group-icon">💀</div>
+            <h3 class="group-title">"Saath mein sabko leke dubege 💀"</h3>
+            <p class="group-desc">Chal bhai aaj Bunk karege..</p>
+          </div>
+          <button class="join-btn">Chalo Mitro →</button>
+        </div>
+
+        <div class="group-card">
+          <div>
+            <div class="group-icon">😴</div>
+            <h3 class="group-title">"Nind mein hoon 😴"</h3>
+            <p class="group-desc">Sir ne kya sikhaya, Mein toh soya tha.</p>
+          </div>
+          <button class="join-btn">Uthja →</button>
+        </div>
+
+        <div class="group-card">
+          <div>
+            <div class="group-icon">🤓</div>
+            <h3 class="group-title">"Teacher ka chamcha Topper 🤓"</h3>
+            <p class="group-desc">Sir woh aapne khana khaya? aap thik hona? sir aap jaise kahoge waise hi nahi honga.</p>
+          </div>
+          <button class="join-btn">Kitabein →</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- ALWAYS-VISIBLE FLOATING BOTTOM MUSIC PLAYER BAR           -->
+  <!-- ========================================================= -->
+  <div class="music-bar">
+    <div class="music-bar-container">
+      
+      <!-- Left: Track Thumbnail & Title -->
+      <div class="track-info-side">
+        <img id="player-thumb" src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=150&auto=format&fit=crop&q=80" class="track-thumb" alt="Track Cover" />
+        <div class="track-meta">
+          <span class="meta-title" id="player-title">1. Hostel Midnight Lo-Fi</span>
+          <span class="meta-artist" id="player-artist">Midnight Chai & Revision Beats</span>
+        </div>
+      </div>
+
+      <!-- Center: Play/Pause, Prev, Next & Timeline Scrubber Bar -->
+      <div class="center-controls-side">
+        <div class="buttons-row">
+          <button class="bar-btn" id="btn-prev" title="Previous Track">⏮</button>
+          <button class="bar-btn play-main" id="btn-play-pause" title="Play / Pause">▶</button>
+          <button class="bar-btn" id="btn-next" title="Next Track">⏭</button>
+        </div>
+
+        <!-- Scrubber Bar Timeline -->
+        <div class="timeline-row">
+          <span id="time-current">0:00</span>
+          <input type="range" id="seek-slider" class="scrubber-slider" value="0" min="0" max="100" />
+          <span id="time-duration">3:20</span>
+        </div>
+      </div>
+
+      <!-- Right: Volume Slider -->
+      <div class="right-vol-side">
+        <span class="vol-icon">🔊</span>
+        <input type="range" id="volume-slider" class="vol-slider-bar" min="0" max="100" value="80" />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Audio Element -->
+  <audio id="audio-engine" preload="metadata">
+    <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- JavaScript Audio Engine -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      // Playlist Tracks Queue
+      const playlist = [
+        {
+          title: "1. Hostel Midnight Lo-Fi",
+          artist: "Midnight Chai & Revision Beats",
+          thumb: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=150&auto=format&fit=crop&q=80",
+          src: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3"
+        },
+        {
+          title: "2. Canteen & Saloon Classics",
+          artist: "90s Retro College Barbershop Vibe",
+          thumb: "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=150&auto=format&fit=crop&q=80",
+          src: "https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a734e5.mp3?filename=chill-lofi-song-8444.mp3"
+        },
+        {
+          title: "3. Assignment Rush Focus",
+          artist: "11:59 PM Submission Deadline Beats",
+          thumb: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=150&auto=format&fit=crop&q=80",
+          src: "https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=lofi-orchard-7126.mp3"
+        },
+        {
+          title: "4. UPSC & Exam Motivation",
+          artist: "High Energy Morning Revision Anthems",
+          thumb: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=150&auto=format&fit=crop&q=80",
+          src: "https://cdn.pixabay.com/download/audio/2022/10/14/audio_9939f7e52a.mp3?filename=ambient-piano-amp-strings-10711.mp3"
+        },
+        {
+          title: "5. Shaadi & Sunday Hostel Jam",
+          artist: "Hostel Corridor Loud Speakers Party",
+          thumb: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=150&auto=format&fit=crop&q=80",
+          src: "https://cdn.pixabay.com/download/audio/2022/03/24/audio_34b7f8e847.mp3?filename=good-night-160166.mp3"
+        }
+      ];
+
+      let currentIndex = 0;
+      let isPlaying = false;
+
+      // DOM Elements
+      const audio = document.getElementById('audio-engine');
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      
+      const playerThumb = document.getElementById('player-thumb');
+      const playerTitle = document.getElementById('player-title');
+      const playerArtist = document.getElementById('player-artist');
+      
+      const seekSlider = document.getElementById('seek-slider');
+      const volumeSlider = document.getElementById('volume-slider');
+      const timeCurrent = document.getElementById('time-current');
+      const timeDuration = document.getElementById('time-duration');
+      const clockDisplay = document.getElementById('clock-display');
+      
+      const rotationCards = document.querySelectorAll('.rotation-card');
+
+      // Live IST Clock
+      function updateClock() {
+        const now = new Date();
+        const timeStr = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).format(now);
+        if (clockDisplay) clockDisplay.textContent = `${timeStr} IST`;
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      // Load Track Function
+      function loadTrack(index) {
+        currentIndex = index;
+        const track = playlist[currentIndex];
+        
+        playerTitle.textContent = track.title;
+        playerArtist.textContent = track.artist;
+        playerThumb.src = track.thumb;
+        audio.src = track.src;
+
+        // Highlight Active Card
+        rotationCards.forEach((card, idx) => {
+          if (idx === index) {
+            card.classList.add('active');
+          } else {
+            card.classList.remove('active');
+          }
+        });
+      }
+
+      // Play / Pause Toggle
+      function playAudio() {
+        audio.play().then(() => {
+          isPlaying = true;
+          btnPlayPause.textContent = '⏸';
+        }).catch(err => console.log('Playback error:', err));
+      }
+
+      function pauseAudio() {
+        audio.pause();
+        isPlaying = false;
+        btnPlayPause.textContent = '▶';
+      }
+
+      btnPlayPause.addEventListener('click', () => {
+        if (isPlaying) {
+          pauseAudio();
+        } else {
+          playAudio();
+        }
+      });
+
+      // Next / Prev Track Controls
+      btnNext.addEventListener('click', () => {
+        let nextIndex = (currentIndex + 1) % playlist.length;
+        loadTrack(nextIndex);
+        playAudio();
+      });
+
+      btnPrev.addEventListener('click', () => {
+        let prevIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+        loadTrack(prevIndex);
+        playAudio();
+      });
+
+      // Click on Rotation Card to Change Track
+      rotationCards.forEach((card, index) => {
+        card.addEventListener('click', () => {
+          loadTrack(index);
+          playAudio();
+        });
+      });
+
+      // Scrubber Bar Timeline Updates
+      audio.addEventListener('timeupdate', () => {
+        if (!audio.duration) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        seekSlider.value = pct;
+
+        const curM = Math.floor(audio.currentTime / 60);
+        const curS = Math.floor(audio.currentTime % 60).toString().padStart(2, '0');
+        timeCurrent.textContent = `${curM}:${curS}`;
+
+        const durM = Math.floor(audio.duration / 60);
+        const durS = Math.floor(audio.duration % 60).toString().padStart(2, '0');
+        if (!isNaN(durM)) timeDuration.textContent = `${durM}:${durS}`;
+      });
+
+      // Seek Bar Input
+      seekSlider.addEventListener('input', (e) => {
+        if (!audio.duration) return;
+        const seekTime = (e.target.value / 100) * audio.duration;
+        audio.currentTime = seekTime;
+      });
+
+      // Volume Slider Input
+      volumeSlider.addEventListener('input', (e) => {
+        audio.volume = e.target.value / 100;
+      });
+
+      // Auto Next when track ends
+      audio.addEventListener('ended', () => {
+        btnNext.click();
+      });
+
+    });
+  </script>
+</body>
+</html>
